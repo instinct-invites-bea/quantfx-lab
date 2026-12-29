@@ -194,7 +194,8 @@ const CONFIG = {
     "label": "US-Kassamarkt"
    },
    "note": "GLD x 10.9108 (XAU-Spot 3589.64 / GLD 329.00)",
-   "seriesNote": ""
+   "seriesNote": "",
+   "asof": "Stand: Montag, 28.12.2026 · Schluss 22:00 Berlin (US-Sitzung)"
   },
   {
    "name": "NASDAQ 100",
@@ -264,7 +265,8 @@ const CONFIG = {
     "label": "US-Kassamarkt"
    },
    "note": "QQQ x 41.274 (NDX 27924.63 / QQQ 676.57)",
-   "seriesNote": ""
+   "seriesNote": "",
+   "asof": "Stand: Montag, 28.12.2026 · Schluss 22:00 Berlin (US-Sitzung)"
   },
   {
    "name": "BITCOIN",
@@ -334,7 +336,8 @@ const CONFIG = {
     "label": "24/7"
    },
    "note": "Deribit BTC-Index 48202.78",
-   "seriesNote": ""
+   "seriesNote": "",
+   "asof": "Stand: Deribit, Dienstag 29.12.2026 12:25"
   }
  ]
 };
@@ -431,7 +434,7 @@ function render(){
   renderTabs();
   $('assetName').textContent=a.name+(a.unit?` · ${a.unit}`:'');
   $('assetPrice').textContent=fmt(a,a.priceSeries[a.priceSeries.length-1])+' *';
-  $('asof').textContent='Stand: '+CONFIG.dataStamp;
+  $('asof').textContent=a.asof;
   drawChart(a);
   $('gammaBars').innerHTML=a.gammaBars.map(b=>{
     const v=Math.max(-100,Math.min(100,b.value));
@@ -447,7 +450,7 @@ function render(){
     <div class="zone delta"><span>Delta-Zone</span><b>${fmt(a,a.deltaLow)} – ${fmt(a,a.deltaHigh)}</b></div>
     <div class="zone pain"><span>Max Pain</span><b>${fmt(a,a.maxPain)}</b></div>`;
   $('explainer').innerHTML=explainerText(a);
-  $('footnote').innerHTML='Delayed data / verzögerte Daten · '+CONFIG.source+' · Stand: '+CONFIG.dataStamp+
+  $('footnote').innerHTML='Delayed data / verzögerte Daten · '+CONFIG.source+
     '<br>Methode: eigene IV je Strike (Black-Scholes, r 3,5 %) · GEX = Call-Gamma positiv / Put-Gamma negativ · '+
     'Gamma Flip = Nullstelle des Netto-GEX · Delta-Zone = Strike-Band mit 60 % der Delta-Konzentration (OI × Delta) · Max Pain = Strike mit geringster Gesamtauszahlung';
 }
