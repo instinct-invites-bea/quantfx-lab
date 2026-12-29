@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Quant FX Lab — Levels</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",Arial,Helvetica,sans-serif}
+  body{background:#070b12;color:#e8eef7;width:1920px;height:1080px;overflow:hidden}
+  .wrap{height:100%;padding:28px 40px 22px;display:flex;flex-direction:column;gap:16px;
+    background:radial-gradient(1200px 560px at 88% -12%,#123a5c66,transparent),
+               radial-gradient(900px 520px at -10% 112%,#0d3b2e55,transparent),#070b12}
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:30px}
+  .brand{font-size:42px;font-weight:800;letter-spacing:.5px;line-height:1}
+  .brand span{color:#22d3ee}
+  .live{display:inline-block;background:#dc2626;color:#fff;font-weight:800;font-size:17px;
+    padding:5px 14px;border-radius:999px;letter-spacing:2px;vertical-align:middle;margin-left:14px}
+  .sub{font-size:19px;color:#93a7bd;margin-top:7px}
+  .tabs{display:flex;gap:10px;margin-top:14px}
+  .tab{font-size:20px;font-weight:800;padding:10px 22px;border-radius:999px;border:1px solid #24405f;
+    background:#0d1624;color:#93a7bd;cursor:pointer}
+  .tab.active{background:#0e7490;border-color:#22d3ee;color:#fff}
+  .tab small{font-weight:600;opacity:.75;margin-right:8px}
+  .clockbox{text-align:right;min-width:470px}
+  .clock{font-size:46px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+  .date{font-size:18px;color:#93a7bd;margin-top:5px}
+  .session{margin-top:12px;background:#0d1624;border:1px solid #1e3350;border-radius:14px;
+    padding:11px 18px;font-size:20px;font-weight:700}
+  .session b{color:#22d3ee;font-variant-numeric:tabular-nums}
+  .main{flex:1;display:grid;grid-template-columns:1fr 430px;gap:18px;min-height:0}
+  .panel{background:#0b1422e8;border:1px solid #1e3350;border-radius:20px;padding:20px 24px}
+  .charthead{display:flex;justify-content:space-between;align-items:baseline;gap:20px}
+  .asset{font-size:38px;font-weight:800}
+  .price{font-size:36px;font-weight:800;font-variant-numeric:tabular-nums}
+  .asof{font-size:16px;font-weight:700;letter-spacing:.4px;color:#93a7bd;
+    border:1px solid #24405f;background:#0d1624;border-radius:999px;padding:6px 14px;white-space:nowrap}
+  #chart{width:100%;height:530px;display:block;margin-top:6px}
+  .legend{display:flex;gap:24px;font-size:18px;color:#b7c6d8;margin-top:4px;flex-wrap:wrap}
+  .dot{display:inline-block;width:26px;height:5px;border-radius:3px;vertical-align:middle;margin-right:8px}
+  .side{display:flex;flex-direction:column;gap:16px;min-height:0}
+  .side h3{font-size:23px;margin-bottom:2px}
+  .side .hint{font-size:15px;color:#93a7bd;margin-bottom:10px}
+  .gbar{display:grid;grid-template-columns:96px 1fr 52px;align-items:center;gap:10px;
+    font-size:16px;font-variant-numeric:tabular-nums;margin:7px 0}
+  .gtrack{height:18px;background:#111f33;border-radius:6px;position:relative;overflow:hidden}
+  .gtrack:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#3b5878}
+  .gfill{position:absolute;top:3px;bottom:3px;border-radius:4px}
+  .pos{background:#34d399}.neg{background:#f87171}
+  .levels{display:flex;flex-direction:column;gap:8px}
+  .zone{display:flex;justify-content:space-between;font-size:19px;padding:9px 16px;
+    border-radius:12px;background:#111f33}
+  .zone b{font-variant-numeric:tabular-nums}
+  .call{border-left:6px solid #34d399}.put{border-left:6px solid #f87171}
+  .flip{border-left:6px solid #fbbf24}.delta{border-left:6px solid #22d3ee}
+  .pain{border-left:6px solid #a78bfa}
+  .explainer{background:#0d1b2e;border:1px solid #24507a;border-left:8px solid #22d3ee;
+    border-radius:16px;padding:15px 24px;font-size:24px;line-height:1.32}
+  .explainer b{color:#22d3ee}
+  footer{display:flex;justify-content:space-between;align-items:center;gap:24px;
+    background:#0d1624;border:1px solid #1e3350;border-radius:16px;padding:12px 24px}
+  .disc{font-size:19px;font-weight:800;color:#fbbf24}
+  .note{font-size:16px;color:#93a7bd;text-align:right;line-height:1.35}
+  .progress{height:6px;background:#16263d;border-radius:999px;overflow:hidden}
+  #progressFill{height:100%;width:0;background:#22d3ee;border-radius:999px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand">QUANT <span>FX</span> LAB <span class="live">LIVE</span></div>
+      <div class="sub">Gamma- und Delta-Levels erklärt · Tasten 1–3 wechseln das Asset</div>
+      <div class="tabs" id="tabs"></div>
+    </div>
+    <div class="clockbox">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="date" id="date">Berlin</div>
+      <div class="session" id="session">Sitzung wird geladen …</div>
+    </div>
+  </header>
+
+  <div class="progress"><div id="progressFill"></div></div>
+
+  <div class="main">
+    <section class="panel">
+      <div class="charthead">
+        <div class="asset" id="assetName">—</div>
+        <div class="price" id="assetPrice">—</div>
+        <div class="asof" id="asof">Stand: —</div>
+      </div>
+      <canvas id="chart" width="1330" height="530"></canvas>
+      <div class="legend">
+        <span><i class="dot" style="background:#34d399"></i>Call Wall</span>
+        <span><i class="dot" style="background:#fbbf24"></i>Gamma Flip</span>
+        <span><i class="dot" style="background:#f87171"></i>Put Wall</span>
+        <span><i class="dot" style="background:#22d3ee"></i>Delta-Zone</span>
+        <span><i class="dot" style="background:#a78bfa"></i>Max Pain</span>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="panel">
+        <h3>Gamma pro Strike</h3>
+        <div class="hint">Balken rechts = positives Gamma · links = negatives Gamma</div>
+        <div id="gammaBars"></div>
+      </section>
+      <section class="panel">
+        <h3>Levels</h3>
+        <div class="hint">Eigene Auswertung der Optionskette · keine Garantie</div>
+        <div class="levels" id="levels"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="explainer" id="explainer">Erklärung wird geladen …</div>
+
+  <footer>
+    <div class="disc">⚠ Keine Anlageberatung — nur Information &amp; Bildung. Keine Kauf- oder Verkaufsempfehlung.</div>
+    <div class="note" id="footnote">Delayed data / verzögerte Daten</div>
+  </footer>
+</div>
+
+<script>
+const CONFIG = {
+ "rotationSeconds": 150,
+ "reloadMinutes": 15,
+ "dataStamp": "Montag, 28.12.2026 · Schluss 22:00 Berlin (US-Sitzung)",
+ "source": "CBOE (GLD/QQQ, 15 Min. verzögert, OI = Vortag) · Deribit (BTC)",
+ "assets": [
+  {
+   "name": "GOLD",
+   "unit": "USD/oz",
+   "decimals": 0,
+   "priceSeries": [
+    3590,
+    3592,
+    3596,
+    3596,
+    3592,
+    3592,
+    3589,
+    3588,
+    3589,
+    3589,
+    3593,
+    3593
+   ],
+   "callWall": 3823,
+   "gammaFlip": 3749,
+   "putWall": 3495,
+   "maxPain": 3779,
+   "deltaLow": 3495,
+   "deltaHigh": 3659,
+   "gammaBars": [
+    {
+     "strike": 3386,
+     "value": -8
+    },
+    {
+     "strike": 3440,
+     "value": -9
+    },
+    {
+     "strike": 3495,
+     "value": -39
+    },
+    {
+     "strike": 3528,
+     "value": -5
+    },
+    {
+     "strike": 3550,
+     "value": -18
+    },
+    {
+     "strike": 3604,
+     "value": -100
+    },
+    {
+     "strike": 3659,
+     "value": -93
+    },
+    {
+     "strike": 3703,
+     "value": 5
+    },
+    {
+     "strike": 3779,
+     "value": 5
+    }
+   ],
+   "session": {
+    "open": "15:30",
+    "close": "22:00",
+    "label": "US-Kassamarkt"
+   },
+   "note": "GLD x 10.9221 (XAU-Spot 3594.58 / GLD 329.11)",
+   "seriesNote": "letzte US-Sitzung (1-Min.-Kerzen, CBOE)"
+  },
+  {
+   "name": "NASDAQ 100",
+   "unit": "Punkte",
+   "decimals": 0,
+   "priceSeries": [
+    27848,
+    27835,
+    27838,
+    27819,
+    27884,
+    27888,
+    27867,
+    27952,
+    27923,
+    27961,
+    27984,
+    28005
+   ],
+   "callWall": 28047,
+   "gammaFlip": 27730,
+   "putWall": 27841,
+   "maxPain": 27428,
+   "deltaLow": 26810,
+   "deltaHigh": 28460,
+   "gammaBars": [
+    {
+     "strike": 26810,
+     "value": -38
+    },
+    {
+     "strike": 27222,
+     "value": -52
+    },
+    {
+     "strike": 27841,
+     "value": -40
+    },
+    {
+     "strike": 28047,
+     "value": 50
+    },
+    {
+     "strike": 28253,
+     "value": 59
+    },
+    {
+     "strike": 28460,
+     "value": 79
+    },
+    {
+     "strike": 28666,
+     "value": 62
+    },
+    {
+     "strike": 28872,
+     "value": 100
+    },
+    {
+     "strike": 29285,
+     "value": 29
+    }
+   ],
+   "session": {
+    "open": "15:30",
+    "close": "22:00",
+    "label": "US-Kassamarkt"
+   },
+   "note": "QQQ x 41.246 (NDX 27924.63 / QQQ 677.03)",
+   "seriesNote": "letzte US-Sitzung (1-Min.-Kerzen, CBOE)"
+  },
+  {
+   "name": "BITCOIN",
+   "unit": "USD",
+   "decimals": 0,
+   "priceSeries": [
+    49254,
+    49604,
+    49217,
+    49576,
+    49577,
+    49744,
+    48500,
+    48290,
+    48520,
+    48664,
+    49150,
+    48238
+   ],
+   "callWall": 49000,
+   "gammaFlip": 48270,
+   "putWall": 48000,
+   "maxPain": 48000,
+   "deltaLow": 48000,
+   "deltaHigh": 50000,
+   "gammaBars": [
+    {
+     "strike": 45000,
+     "value": -2
+    },
+    {
+     "strike": 46000,
+     "value": -4
+    },
+    {
+     "strike": 47000,
+     "value": -7
+    },
+    {
+     "strike": 47500,
+     "value": 0
+    },
+    {
+     "strike": 48000,
+     "value": -100
+    },
+    {
+     "strike": 48500,
+     "value": 2
+    },
+    {
+     "strike": 49000,
+     "value": 13
+    },
+    {
+     "strike": 50000,
+     "value": 10
+    },
+    {
+     "strike": 51000,
+     "value": 1
+    }
+   ],
+   "session": {
+    "open": "00:00",
+    "close": "24:00",
+    "label": "24/7"
+   },
+   "note": "Deribit BTC-Index 48228.92",
+   "seriesNote": "letzte 3 Tage (1-Stunden-Kerzen, Deribit)"
+  }
+ ]
+};
+
+let current = 0;
+let rotationStart = Date.now();
+const $ = id => document.getElementById(id);
+const fmt = (a,v) => v.toLocaleString('de-DE',{minimumFractionDigits:a.decimals,maximumFractionDigits:a.decimals});
+
+function renderTabs(){
+  $('tabs').innerHTML = CONFIG.assets.map((a,i)=>
+    `<button class="tab ${i===current?'active':''}" data-i="${i}"><small>${i+1}</small>${a.name}</button>`).join('');
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>select(+b.dataset.i));
+}
+
+function drawChart(a){
+  const c=$('chart'), ctx=c.getContext('2d');
+  const W=c.width,H=c.height,padL=18,padR=190,padT=22,padB=40;
+  ctx.clearRect(0,0,W,H);
+  const vals=[...a.priceSeries,a.callWall,a.gammaFlip,a.putWall,a.deltaLow,a.deltaHigh,a.maxPain];
+  let min=Math.min(...vals), max=Math.max(...vals);
+  const span=(max-min)||1; min-=span*0.07; max+=span*0.07;
+  const X=i=>padL+(W-padL-padR)*i/(a.priceSeries.length-1);
+  const Y=v=>padT+(H-padT-padB)*(1-(v-min)/(max-min));
+
+  ctx.fillStyle='rgba(34,211,238,0.10)';
+  ctx.fillRect(padL,Y(a.deltaHigh),W-padL-padR,Y(a.deltaLow)-Y(a.deltaHigh));
+
+  ctx.font='17px Segoe UI, Arial'; ctx.fillStyle='#7d93ad';
+  for(let g=0;g<=4;g++){
+    const v=min+(max-min)*g/4, y=Y(v);
+    ctx.strokeStyle='rgba(59,88,120,0.35)'; ctx.beginPath();
+    ctx.moveTo(padL,y); ctx.lineTo(W-padR,y); ctx.stroke();
+    ctx.fillText(fmt(a,v),padL+4,y-6);
+  }
+
+  const levels=[
+    ['Call Wall',a.callWall,'#34d399'],
+    ['Gamma Flip',a.gammaFlip,'#fbbf24'],
+    ['Put Wall',a.putWall,'#f87171'],
+    ['Max Pain',a.maxPain,'#a78bfa'],
+  ];
+  ctx.font='bold 18px Segoe UI, Arial';
+  const dzY=(Y(a.deltaHigh)+Y(a.deltaLow))/2+6;
+  const items=levels.map(([label,v,color])=>({label,v,color,y:Y(v),txt:fmt(a,v)}));
+  items.push({label:'Delta-Zone',v:a.deltaHigh,color:'#22d3ee',y:dzY,txt:''});
+  const used=[];
+  items.sort((p,q)=>p.y-q.y).forEach(it=>{
+    let ly=Math.max(it.y,padT+16);
+    while(used.some(p=>Math.abs(p-ly)<40)) ly+=42;
+    used.push(ly);
+    if(it.label!=='Delta-Zone'){
+      ctx.strokeStyle=it.color; ctx.lineWidth=2.5; ctx.setLineDash([10,7]);
+      ctx.beginPath(); ctx.moveTo(padL,it.y); ctx.lineTo(W-padR,it.y); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.fillStyle=it.color;
+    ctx.fillText(it.label,W-padR+16,ly-3);
+    if(it.txt) ctx.fillText(it.txt,W-padR+16,ly+18);
+  });
+
+  const grad=ctx.createLinearGradient(0,padT,0,H-padB);
+  grad.addColorStop(0,'rgba(34,211,238,0.30)'); grad.addColorStop(1,'rgba(34,211,238,0)');
+  ctx.beginPath();
+  a.priceSeries.forEach((v,i)=> i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
+  ctx.strokeStyle='#e8eef7'; ctx.lineWidth=4; ctx.lineJoin='round'; ctx.stroke();
+  ctx.lineTo(X(a.priceSeries.length-1),H-padB); ctx.lineTo(X(0),H-padB); ctx.closePath();
+  ctx.fillStyle=grad; ctx.fill();
+
+  const lx=X(a.priceSeries.length-1), ly=Y(a.priceSeries[a.priceSeries.length-1]);
+  ctx.beginPath(); ctx.arc(lx,ly,9,0,Math.PI*2);
+  ctx.fillStyle='#22d3ee'; ctx.fill();
+  ctx.lineWidth=3; ctx.strokeStyle='#fff'; ctx.stroke();
+
+  ctx.fillStyle='#7d93ad'; ctx.font='16px Segoe UI, Arial';
+  ctx.fillText('Verzögerter Kursverlauf · '+(a.seriesNote||'letzte Sitzung')+' · '+a.note,padL+4,H-10);
+}
+
+function explainerText(a){
+  const p=a.priceSeries[a.priceSeries.length-1];
+  const near=(v,tol)=>Math.abs(p-v)<=tol;
+  const tol=(a.callWall-a.putWall)*0.04;
+  if(near(a.callWall,tol))
+    return `<b>${a.name} nahe der Call Wall (${fmt(a,a.callWall)}):</b> Hier liegt viel Gamma aus Call-Positionen. Solche Zonen wirken oft wie ein Magnet oder eine Bremse — ob der Kurs durchkommt, entscheidet der Markt, nicht die Linie. Nur Erklärung, keine Empfehlung.`;
+  if(near(a.putWall,tol))
+    return `<b>${a.name} nahe der Put Wall (${fmt(a,a.putWall)}):</b> Hier liegt viel Gamma aus Put-Positionen. In solchen Zonen können Bewegungen schneller werden, weil Absicherungen in dieselbe Richtung angepasst werden. Nur Erklärung, keine Empfehlung.`;
+  if(p>=a.gammaFlip)
+    return `<b>${a.name} über dem Gamma Flip (${fmt(a,a.gammaFlip)}):</b> In diesem Bereich ist das Netto-Gamma positiv — Absicherungen dämpfen Bewegungen eher, der Markt wirkt oft ruhiger und kehrt zu Levels zurück. Nur Erklärung, keine Empfehlung.`;
+  return `<b>${a.name} unter dem Gamma Flip (${fmt(a,a.gammaFlip)}):</b> In diesem Bereich ist das Netto-Gamma negativ — Absicherungen können Bewegungen verstärken, der Markt wirkt oft nervöser und Trends laufen weiter. Nur Erklärung, keine Empfehlung.`;
+}
+
+function render(){
+  const a=CONFIG.assets[current];
+  renderTabs();
+  $('assetName').textContent=a.name+(a.unit?` · ${a.unit}`:'');
+  $('assetPrice').textContent=fmt(a,a.priceSeries[a.priceSeries.length-1])+' *';
+  $('asof').textContent='Stand: '+CONFIG.dataStamp;
+  drawChart(a);
+  $('gammaBars').innerHTML=a.gammaBars.map(b=>{
+    const v=Math.max(-100,Math.min(100,b.value));
+    const left=v>=0?50:50+v/2, width=Math.abs(v)/2;
+    return `<div class="gbar"><span>${fmt(a,b.strike)}</span>
+      <div class="gtrack"><div class="gfill ${v>=0?'pos':'neg'}" style="left:${left}%;width:${width}%"></div></div>
+      <span>${v>0?'+':''}${v}</span></div>`;
+  }).join('');
+  $('levels').innerHTML=`
+    <div class="zone call"><span>Call Wall</span><b>${fmt(a,a.callWall)}</b></div>
+    <div class="zone flip"><span>Gamma Flip</span><b>${fmt(a,a.gammaFlip)}</b></div>
+    <div class="zone put"><span>Put Wall</span><b>${fmt(a,a.putWall)}</b></div>
+    <div class="zone delta"><span>Delta-Zone</span><b>${fmt(a,a.deltaLow)} – ${fmt(a,a.deltaHigh)}</b></div>
+    <div class="zone pain"><span>Max Pain</span><b>${fmt(a,a.maxPain)}</b></div>`;
+  $('explainer').innerHTML=explainerText(a);
+  $('footnote').innerHTML='Delayed data / verzögerte Daten · Quelle: '+CONFIG.source+'<br>Stand: '+CONFIG.dataStamp;
+}
+
+function select(i){
+  current=(i+CONFIG.assets.length)%CONFIG.assets.length;
+  rotationStart=Date.now();
+  render();
+}
+document.addEventListener('keydown',e=>{
+  const n=parseInt(e.key,10);
+  if(n>=1&&n<=CONFIG.assets.length) select(n-1);
+});
+
+function berlinNow(){
+  return new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Berlin'}));
+}
+function atTime(base,hhmm,addDays=0){
+  const [h,m]=hhmm.split(':').map(Number);
+  const d=new Date(base); d.setDate(d.getDate()+addDays); d.setHours(h,m,0,0);
+  return d;
+}
+function fmtDur(ms){
+  const s=Math.max(0,Math.floor(ms/1000));
+  const h=Math.floor(s/3600), m=Math.floor(s%3600/60), sec=s%60;
+  return `${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+function usSession(b){
+  const open=atTime(b,'15:30'), close=atTime(b,'22:00');
+  if(b<open) return `US-Kassamarkt startet in <b>${fmtDur(open-b)}</b> · 15:30 Uhr`;
+  if(b<close) return `US-Kassamarkt läuft · Schluss in <b>${fmtDur(close-b)}</b> · 22:00 Uhr`;
+  return `US-Kassamarkt geschlossen · Start in <b>${fmtDur(atTime(b,'15:30',1)-b)}</b>`;
+}
+function tick(){
+  const now=new Date();
+  $('clock').textContent=now.toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour12:false});
+  $('date').textContent=now.toLocaleDateString('de-DE',{timeZone:'Europe/Berlin',weekday:'long',day:'2-digit',month:'long',year:'numeric'})+' · Berlin';
+
+  const b=berlinNow();
+  const a=CONFIG.assets[current];
+  if(a.session && a.session.label==='24/7'){
+    $('session').innerHTML=`Krypto 24/7 · ${usSession(b)}`;
+  } else {
+    $('session').innerHTML=usSession(b);
+  }
+
+  if(CONFIG.rotationSeconds>0){
+    const elapsed=(Date.now()-rotationStart)/1000;
+    $('progressFill').style.width=Math.min(100,elapsed/CONFIG.rotationSeconds*100)+'%';
+    if(elapsed>=CONFIG.rotationSeconds) select(current+1);
+  } else {
+    $('progressFill').style.width='0%';
+  }
+}
+
+render();
+tick();
+setInterval(tick,1000);
+setTimeout(()=>location.reload(), CONFIG.reloadMinutes*60*1000);
+</script>
+</body>
+</html>
