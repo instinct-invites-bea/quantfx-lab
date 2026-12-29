@@ -57,8 +57,8 @@
   .explainer b{color:#22d3ee}
   footer{display:flex;justify-content:space-between;align-items:center;gap:24px;
     background:#0d1624;border:1px solid #1e3350;border-radius:16px;padding:12px 24px}
-  .disc{font-size:19px;font-weight:800;color:#fbbf24}
-  .note{font-size:16px;color:#93a7bd;text-align:right;line-height:1.35}
+  .disc{font-size:18px;font-weight:800;color:#fbbf24;max-width:640px;line-height:1.3}
+  .note{font-size:13px;color:#93a7bd;text-align:right;line-height:1.4;max-width:1200px}
   .progress{height:6px;background:#16263d;border-radius:999px;overflow:hidden}
   #progressFill{height:100%;width:0;background:#22d3ee;border-radius:999px}
 </style>
@@ -447,7 +447,9 @@ function render(){
     <div class="zone delta"><span>Delta-Zone</span><b>${fmt(a,a.deltaLow)} – ${fmt(a,a.deltaHigh)}</b></div>
     <div class="zone pain"><span>Max Pain</span><b>${fmt(a,a.maxPain)}</b></div>`;
   $('explainer').innerHTML=explainerText(a);
-  $('footnote').innerHTML='Delayed data / verzögerte Daten · Quelle: '+CONFIG.source+'<br>Stand: '+CONFIG.dataStamp;
+  $('footnote').innerHTML='Delayed data / verzögerte Daten · '+CONFIG.source+' · Stand: '+CONFIG.dataStamp+
+    '<br>Methode: eigene IV je Strike (Black-Scholes, r 3,5 %) · GEX = Call-Gamma positiv / Put-Gamma negativ · '+
+    'Gamma Flip = Nullstelle des Netto-GEX · Delta-Zone = Strike-Band mit 60 % der Delta-Konzentration (OI × Delta) · Max Pain = Strike mit geringster Gesamtauszahlung';
 }
 
 function select(i){
