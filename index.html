@@ -125,6 +125,48 @@ const CONFIG = {
  "rotationSeconds": 150,
  "reloadMinutes": 15,
  "dataStamp": "Mittwoch, 30.12.2026 · Schluss 22:00 Berlin (US-Sitzung)",
+ "calendar": {
+  "holidays": {
+   "2027-01-01": "New Year's Day",
+   "2027-01-18": "Martin Luther King, Jr. Day",
+   "2027-02-15": "Washington's Birthday",
+   "2027-03-26": "Good Friday",
+   "2027-05-31": "Memorial Day",
+   "2027-09-06": "Labor Day",
+   "2027-11-25": "Thanksgiving Day",
+   "2028-01-17": "Martin Luther King, Jr. Day",
+   "2028-02-21": "Washington's Birthday",
+   "2028-04-14": "Good Friday",
+   "2028-05-29": "Memorial Day",
+   "2028-06-19": "Juneteenth National Independence Day",
+   "2028-07-04": "Independence Day",
+   "2028-09-04": "Labor Day",
+   "2028-11-23": "Thanksgiving Day",
+   "2028-12-25": "Christmas Day",
+   "2029-01-01": "New Year's Day",
+   "2029-01-15": "Martin Luther King, Jr. Day",
+   "2029-02-19": "Washington's Birthday",
+   "2029-03-30": "Good Friday",
+   "2029-05-28": "Memorial Day",
+   "2029-06-19": "Juneteenth National Independence Day",
+   "2029-07-04": "Independence Day",
+   "2029-09-03": "Labor Day",
+   "2029-11-22": "Thanksgiving Day",
+   "2029-12-25": "Christmas Day"
+  },
+  "earlyCloses": {
+   "2027-11-26": "13:00",
+   "2028-07-03": "13:00",
+   "2028-11-24": "13:00",
+   "2029-07-03": "13:00",
+   "2029-11-23": "13:00",
+   "2029-12-24": "13:00"
+  },
+  "sources": [
+   "https://www.nyse.com/trade/hours-calendars",
+   "https://ir.theice.com/press/news-details/2025/NYSE-Group-Announces-2026-2027-and-2028-Holiday-and-Early-Closings-Calendar/default.aspx"
+  ]
+ },
  "source": "CBOE (GLD/QQQ, 15 Min. verzögert, OI = Vortag) · Deribit (BTC)",
  "assets": [
   {
@@ -338,7 +380,7 @@ const CONFIG = {
    },
    "note": "Deribit BTC-Index 51184.70",
    "seriesNote": "",
-   "asof": "Stand: Deribit, Donnerstag 31.12.2026 07:37"
+   "asof": "Stand: Deribit, Donnerstag 31.12.2026 07:40"
   }
  ]
 };
@@ -488,37 +530,69 @@ function fmtDur(ms){
   const h=Math.floor(s/3600), m=Math.floor(s%3600/60), sec=s%60;
   return `${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
 }
-function isWeekend(b){ const d=b.getDay(); return d===0||d===6; }
-function nextOpen(b){
-  let d=1;
-  while(d<10){
-    const cand=atTime(b,'15:30',d);
-    const wd=cand.getDay();
-    if(wd!==0 && wd!==6) return cand;
-    d++;
-  }
-  return atTime(b,'15:30',1);
+/* Handelszeiten und Kalender: NYSE "Trading Hours & Calendars"
+   (https://www.nyse.com/trade/hours-calendars) und die ICE/NYSE-Kalendermitteilung
+   fuer 2026-2028; taeglich neu gelesen von us_calendar.py -> us_calendar.json.
+   Zeiten werden in New York gerechnet und in Berlin angezeigt, damit auch die
+   Wochen mit abweichender Sommerzeit-Umstellung stimmen. */
+const CAL = CONFIG.calendar || {holidays:{}, earlyCloses:{}};
+function tzParts(date, zone){
+  const f=new Intl.DateTimeFormat('en-US',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',
+    hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  const o={}; f.formatToParts(date).forEach(p=>{ if(p.type!=='literal') o[p.type]=p.value; });
+  if(o.hour==='24') o.hour='00';
+  return o;
 }
-const WD_SHORT=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
-function usSession(b){
-  const open=atTime(b,'15:30'), close=atTime(b,'22:00');
-  if(isWeekend(b)) return `US-Kassamarkt geschlossen · Wochenende · Start ${WD_SHORT[nextOpen(b).getDay()]} 15:30 Uhr`;
-  if(b<open) return `US-Kassamarkt startet in <b>${fmtDur(open-b)}</b> · 15:30 Uhr`;
-  if(b<close) return `US-Kassamarkt läuft · Schluss in <b>${fmtDur(close-b)}</b> · 22:00 Uhr`;
-  const no=nextOpen(b);
-  return `US-Kassamarkt geschlossen · Start ${WD_SHORT[no.getDay()]} in <b>${fmtDur(no-b)}</b> · 15:30 Uhr`;
+function zonedToUtc(y,mo,d,h,mi,zone){
+  const target=Date.UTC(y,mo-1,d,h,mi,0);   // Wanduhrzeit, als waere sie UTC
+  let guess=target;
+  for(let i=0;i<4;i++){
+    const p=tzParts(new Date(guess),zone);
+    const asUtc=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second);
+    const offset=asUtc-guess;               // wie weit die Zone bei diesem Zeitpunkt vor UTC liegt
+    const next=target-offset;
+    if(next===guess) break;
+    guess=next;
+  }
+  return new Date(guess);
+}
+function etKey(date){ const p=tzParts(date,'America/New_York'); return `${p.year}-${p.month}-${p.day}`; }
+function keyAdd(k,n){ const [y,m,d]=k.split('-').map(Number); const t=new Date(Date.UTC(y,m-1,d)); t.setUTCDate(t.getUTCDate()+n); return t.toISOString().slice(0,10); }
+function keyWeekend(k){ const [y,m,d]=k.split('-').map(Number); const wd=new Date(Date.UTC(y,m-1,d)).getUTCDay(); return wd===0||wd===6; }
+function keyHoliday(k){ return Object.prototype.hasOwnProperty.call(CAL.holidays,k); }
+function sessionFor(k){
+  const [y,m,d]=k.split('-').map(Number);
+  const early=CAL.earlyCloses[k];
+  const [ch,cm]= early ? early.split(':').map(Number) : [16,0];
+  return {open:zonedToUtc(y,m,d,9,30,'America/New_York'), close:zonedToUtc(y,m,d,ch,cm,'America/New_York'), early:!!early};
+}
+function nextTradingKey(k){ for(let i=0;i<14;i++){ k=keyAdd(k,1); if(!keyWeekend(k) && !keyHoliday(k)) return k; } return k; }
+function bHM(dt){ return dt.toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit'}); }
+function bWD(dt){ return dt.toLocaleDateString('de-DE',{timeZone:'Europe/Berlin',weekday:'long'}); }
+function usSession(now){
+  const k=etKey(now);
+  if(keyHoliday(k) || keyWeekend(k)){
+    const nk=nextTradingKey(k), s=sessionFor(nk);
+    const why = keyHoliday(k) ? 'Feiertag' : 'Wochenende';
+    return `US-Kassamarkt geschlossen · ${why} · Start ${bWD(s.open)} ${bHM(s.open)} Uhr`;
+  }
+  const s=sessionFor(k), tag=s.early?' · verkürzter Handel':'';
+  if(now<s.open) return `US-Kassamarkt startet in <b>${fmtDur(s.open-now)}</b> · ${bHM(s.open)} Uhr${tag}`;
+  if(now<s.close) return `US-Kassamarkt läuft · Schluss in <b>${fmtDur(s.close-now)}</b> · ${bHM(s.close)} Uhr${tag}`;
+  const ns=sessionFor(nextTradingKey(k));
+  return `US-Kassamarkt geschlossen · Start ${bWD(ns.open)} in <b>${fmtDur(ns.open-now)}</b> · ${bHM(ns.open)} Uhr`;
 }
 function tick(){
   const now=new Date();
   $('clock').textContent=now.toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour12:false});
   $('date').textContent=now.toLocaleDateString('de-DE',{timeZone:'Europe/Berlin',weekday:'long',day:'2-digit',month:'long',year:'numeric'})+' · Berlin';
 
-  const b=berlinNow();
   const a=CONFIG.assets[current];
+  const sess=usSession(now);
   if(a.session && a.session.label==='24/7'){
-    $('session').innerHTML=`Krypto 24/7 · ${usSession(b)}`;
+    $('session').innerHTML=`Krypto 24/7 · ${sess}`;
   } else {
-    $('session').innerHTML=usSession(b);
+    $('session').innerHTML=sess;
   }
 
   if(CONFIG.rotationSeconds>0){
