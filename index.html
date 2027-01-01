@@ -124,7 +124,8 @@
 const CONFIG = {
  "rotationSeconds": 150,
  "reloadMinutes": 15,
- "dataStamp": "Mittwoch, 30.12.2026 · Schluss 22:00 Berlin (US-Sitzung)",
+ "dataStamp": "Donnerstag, 31.12.2026 · Schluss 22:00 Berlin (US-Sitzung)",
+ "forceLive": false,
  "calendar": {
   "holidays": {
    "2027-01-01": "New Year's Day",
@@ -175,60 +176,60 @@ const CONFIG = {
    "decimals": 0,
    "priceSeries": [
     3584,
-    3602,
-    3587,
+    3596,
+    3581,
     3572,
-    3568,
-    3561,
-    3561,
-    3564,
-    3576,
-    3570,
-    3571,
-    3562
+    3578,
+    3581,
+    3581,
+    3587,
+    3585,
+    3579,
+    3580,
+    3574
    ],
-   "callWall": 3871,
-   "gammaFlip": 3844,
-   "putWall": 3539,
-   "maxPain": 3816,
-   "deltaLow": 3650,
-   "deltaHigh": 3705,
+   "callWall": 3826,
+   "gammaFlip": 3753,
+   "putWall": 3498,
+   "maxPain": 3717,
+   "deltaLow": 3608,
+   "deltaHigh": 3662,
    "gammaBars": [
     {
-     "strike": 3318,
-     "value": -7
+     "strike": 3389,
+     "value": -12
     },
     {
-     "strike": 3373,
+     "strike": 3411,
      "value": -6
     },
     {
-     "strike": 3429,
-     "value": -13
-    },
-    {
-     "strike": 3451,
-     "value": -7
-    },
-    {
-     "strike": 3484,
+     "strike": 3444,
      "value": -11
     },
     {
-     "strike": 3506,
-     "value": -6
+     "strike": 3465,
+     "value": -7
     },
     {
-     "strike": 3539,
-     "value": -41
+     "strike": 3498,
+     "value": -40
     },
     {
-     "strike": 3650,
+     "strike": 3608,
      "value": -100
     },
     {
-     "strike": 3705,
-     "value": -89
+     "strike": 3662,
+     "value": -98
+    },
+    {
+     "strike": 3684,
+     "value": 5
+    },
+    {
+     "strike": 3706,
+     "value": 7
     }
    ],
    "session": {
@@ -236,70 +237,70 @@ const CONFIG = {
     "close": "22:00",
     "label": "US-Kassamarkt"
    },
-   "note": "GLD x 11.0599 (XAU-Spot 3567.47 / GLD 322.56)",
+   "note": "GLD x 10.9317 (XAU-Spot 3577.63 / GLD 327.27)",
    "seriesNote": "",
-   "asof": "Stand: Mittwoch, 30.12.2026 · Schluss 22:00 Berlin (US-Sitzung)"
+   "asof": "Stand: Donnerstag, 31.12.2026 · Schluss 22:00 Berlin (US-Sitzung)"
   },
   {
    "name": "NASDAQ 100",
    "unit": "Punkte",
    "decimals": 0,
    "priceSeries": [
-    27858,
-    27845,
-    27694,
-    27646,
-    27651,
-    27636,
-    27553,
-    27533,
-    27480,
-    27454,
-    27526,
-    27539
+    27534,
+    27453,
+    27274,
+    27210,
+    27142,
+    27172,
+    27126,
+    27165,
+    27194,
+    27204,
+    27302,
+    27296
    ],
-   "callWall": 27985,
-   "gammaFlip": 27556,
-   "putWall": 27162,
-   "maxPain": 27533,
-   "deltaLow": 26751,
-   "deltaHigh": 28808,
+   "callWall": 28008,
+   "gammaFlip": 27465,
+   "putWall": 27184,
+   "maxPain": 27390,
+   "deltaLow": 26360,
+   "deltaHigh": 28008,
    "gammaBars": [
     {
-     "strike": 25722,
-     "value": -39
+     "strike": 25742,
+     "value": -40
     },
     {
-     "strike": 25928,
-     "value": -33
-    },
-    {
-     "strike": 26751,
+     "strike": 26772,
      "value": -74
     },
     {
-     "strike": 27162,
-     "value": -92
+     "strike": 26978,
+     "value": -67
     },
     {
-     "strike": 27985,
-     "value": 100
+     "strike": 27184,
+     "value": -100
     },
     {
-     "strike": 28191,
-     "value": 60
+     "strike": 28008,
+     "value": 75
     },
     {
-     "strike": 28397,
-     "value": 79
+     "strike": 28214,
+     "value": 40
     },
     {
-     "strike": 28603,
+     "strike": 28420,
+     "value": 39
+    },
+    {
+     "strike": 28626,
      "value": 66
     },
     {
-     "strike": 28808,
-     "value": 55
+     "strike": 28832,
+     "value": 42
     }
    ],
    "session": {
@@ -307,38 +308,46 @@ const CONFIG = {
     "close": "22:00",
     "label": "US-Kassamarkt"
    },
-   "note": "QQQ x 41.155 (NDX 27555.18 / QQQ 669.55)",
+   "note": "QQQ x 41.188 (NDX 27264.36 / QQQ 661.95)",
    "seriesNote": "",
-   "asof": "Stand: Mittwoch, 30.12.2026 · Schluss 22:00 Berlin (US-Sitzung)"
+   "asof": "Stand: Donnerstag, 31.12.2026 · Schluss 22:00 Berlin (US-Sitzung)"
   },
   {
    "name": "BITCOIN",
    "unit": "USD",
    "decimals": 0,
    "priceSeries": [
-    48372,
-    48584,
-    48556,
-    48849,
-    48642,
-    48244,
-    48099,
-    47886,
-    48808,
-    48380,
-    49966,
-    51201
+    48894,
+    48222,
+    47810,
+    48199,
+    48803,
+    48848,
+    48832,
+    51322,
+    50858,
+    49100,
+    49331,
+    49145
    ],
-   "callWall": 52000,
-   "gammaFlip": 51224,
-   "putWall": 51000,
-   "maxPain": 51000,
-   "deltaLow": 51000,
-   "deltaHigh": 52000,
+   "callWall": 50000,
+   "gammaFlip": 49216,
+   "putWall": 49000,
+   "maxPain": 49000,
+   "deltaLow": 49000,
+   "deltaHigh": 50000,
    "gammaBars": [
     {
-     "strike": 48000,
+     "strike": 46000,
      "value": -1
+    },
+    {
+     "strike": 47000,
+     "value": -1
+    },
+    {
+     "strike": 48000,
+     "value": -3
     },
     {
      "strike": 48500,
@@ -346,7 +355,7 @@ const CONFIG = {
     },
     {
      "strike": 49000,
-     "value": -1
+     "value": -100
     },
     {
      "strike": 49500,
@@ -354,23 +363,15 @@ const CONFIG = {
     },
     {
      "strike": 50000,
-     "value": -15
+     "value": 15
     },
     {
      "strike": 51000,
-     "value": -100
+     "value": 1
     },
     {
      "strike": 52000,
-     "value": 35
-    },
-    {
-     "strike": 53000,
-     "value": 1
-    },
-    {
-     "strike": 54000,
-     "value": 1
+     "value": 2
     }
    ],
    "session": {
@@ -378,9 +379,9 @@ const CONFIG = {
     "close": "24:00",
     "label": "24/7"
    },
-   "note": "Deribit BTC-Index 51184.70",
+   "note": "Deribit BTC-Index 49144.16",
    "seriesNote": "",
-   "asof": "Stand: Deribit, Donnerstag 31.12.2026 07:40"
+   "asof": "Stand: Deribit, Freitag 01.01.2027 07:07"
   }
  ]
 };
@@ -513,7 +514,7 @@ const LIVE_MODE = new URLSearchParams(location.search).get('live') === '1';
 function setBadge(){
   const el=$('livebadge');
   if(!el) return;
-  if(LIVE_MODE){ el.className='live'; el.textContent='LIVE'; }
+  if(LIVE_MODE || CONFIG.forceLive){ el.className='live'; el.textContent='LIVE'; }
   else { el.className='live stand'; el.textContent='TAGESSTAND'; }
 }
 
